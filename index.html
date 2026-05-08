@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+<meta http-equiv="Pragma" content="no-cache" />
+<meta http-equiv="Expires" content="0" />
+  <meta charset="UTF-8" />
+  <title>SpendWise – Smart Expense Tracking</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="logo">SpendWise</div>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="features.html">Features</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="login.html">Login</a>
+      <a href="signup.html" class="btn-nav">Sign Up</a>
+    </nav>
+  </header>
+
+  <!-- HERO SECTION -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+
+    <div class="hero-panel">
+      <div class="hero-left">
+        <h1>Track your <span>expenses</span><br>the smart way</h1>
+        <p>
+          Manage your income  and daily expenses easily.
+          Access your data anytime and stay in control of your money.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="signup.html" class="btn primary">Get Started</a>
+          <a href="demo.html" class="btn secondary">View Demo</a>
+        </div>
+      </div>
+
+      <div class="hero-right">
+        <div class="circle-image"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="features">
+    <h2>Why choose SpendWise?</h2>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <h3>Easy Tracking</h3>
+        <p>Quickly add and manage your income and expenses.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>Secure Access</h3>
+        <p>Your data stays private and accessible only to you.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>Works Everywhere</h3>
+        <p>Use it on mobile, tablet, or desktop without hassle.</p>
+      </div>
+
+      <div class="feature-card">
+        <h3>Clear Reports</h3>
+        <p>Visual summaries to understand your spending habits.</p>
+      </div>
+    </div>
+    <div class="rating-banner" style="margin:30px auto; max-width:900px;">
+    <div style="text-align:center; width:100%;">
+        <strong>⭐ Users Rating: </strong>
+        <span id="avgRatingDisplay">0.0</span> / 5.0
+
+        <div style="margin-top:8px;">
+            <span id="starRatingDisplay" class="star-display">☆☆☆☆☆</span>
+        </div>
+
+        <div style="color:#6b7280; margin-top:5px;">
+            (from <span id="totalRatingsCount">0</span> users)
+        </div>
+    </div>
+</div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-left">
+        <h3>SpendWise</h3>
+        <p class="footer-tagline">Smart expense tracking made simple.</p>
+
+        <ul class="footer-points">
+          <li>✔ Secure & private</li>
+          <li>✔ Cloud based access</li>
+          <li>✔ Simple & fast tracking</li>
+        </ul>
+      </div>
+
+      <div class="footer-right">
+        <a href="features.html">Features</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      © 2026 SpendWise. All rights reserved.
+    </div>
+  </footer>
+<script src="auth.js"></script>
+
+<script>
+async function loadAverageRating() {
+    try {
+        const response = await fetch('rating.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'get_average' })
+        });
+
+        const result = await response.json();
+
+        if (result.success) {
+            const avg = result.average_rating;
+            const total = result.total_ratings;
+
+            document.getElementById('avgRatingDisplay').innerText = avg;
+            document.getElementById('totalRatingsCount').innerText = total;
+
+            updateStars(avg); // 👈 use animated function
+        }
+    } catch (err) {
+        console.error("Rating load error:", err);
+    }
+}
+
+function updateStars(avg) {
+    const starContainer = document.getElementById('starRatingDisplay');
+    starContainer.innerHTML = '';
+
+    for (let i = 1; i <= 5; i++) {
+        const star = document.createElement('span');
+        star.innerHTML = i <= Math.round(avg) ? '★' : '☆';
+        star.classList.add('star');
+
+        // animation delay
+        star.style.animationDelay = `${i * 0.1}s`;
+
+        starContainer.appendChild(star);
+    }
+}
+
+window.onload = loadAverageRating;
+</script>
+</body>
+</html>

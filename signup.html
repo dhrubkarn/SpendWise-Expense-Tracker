@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta charset="UTF-8">
+    <title>Sign Up – SpendWise</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Same modern modal styles as in login page */
+        .auth-container { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding-top: 70px; background: linear-gradient(135deg, #ecfeff, #fef3c7); }
+        .auth-box { width: 380px; padding: 40px; border-radius: 24px; background: rgba(255,255,255,0.7); backdrop-filter: blur(12px); box-shadow: 0 20px 50px rgba(0,0,0,0.15); }
+        .auth-box h2 { text-align: center; margin-bottom: 25px; color: #0f766e; }
+        .auth-box input { width: 100%; padding: 12px; margin-bottom: 15px; border-radius: 10px; border: 1px solid #ddd; font-size: 15px; }
+        .auth-box button { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #0f766e; color: white; font-weight: 600; cursor: pointer; transition: 0.2s; }
+        .auth-box button:disabled { opacity: 0.6; cursor: not-allowed; }
+        .auth-box p { text-align: center; margin-top: 15px; font-size: 14px; }
+        .message-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .message-modal-content { background: white; padding: 25px; border-radius: 20px; width: 300px; text-align: center; animation: fadeIn 0.3s ease; border-left: 5px solid #ef4444; }
+        .message-modal-content.success { border-left-color: #10b981; }
+        .message-modal-content h3 { margin-bottom: 10px; color: #ef4444; }
+        .message-modal-content.success h3 { color: #10b981; }
+        .message-modal-content p { margin-bottom: 20px; color: #374151; }
+        .message-modal-content button { background: #0f766e; color: white; border: none; padding: 8px 20px; border-radius: 30px; cursor: pointer; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+<header class="navbar">
+    <div class="logo">SpendWise</div>
+    <nav><a href="index.html">Home</a><a href="login.html">Login</a></nav>
+</header>
+<div class="auth-container">
+    <div class="auth-box">
+        <h2>Create Account</h2>
+        <form>
+            <input type="text" id="signupName" placeholder="Full Name" required>
+            <input type="email" id="signupEmail" placeholder="Email Address" required>
+            <input type="password" id="signupPassword" placeholder="Password" required>
+            <input type="password" id="confirmPassword" placeholder="Confirm Password" required>
+            <button type="button" id="signupBtn" onclick="signupUser()">Sign Up</button>
+        </form>
+        <p>Already have account? <a href="login.html">Login</a></p>
+    </div>
+</div>
+<footer class="footer">...</footer> <!-- Keep your existing footer -->
+
+<div id="messageModal" class="message-modal">
+    <div class="message-modal-content">
+        <h3>⚠️ Error</h3>
+        <p id="modalMessage"></p>
+        <button onclick="closeMessageModal()">OK</button>
+    </div>
+</div>
+
+<script src="auth.js"></script>
+<script>
+    function showMessage(msg, isSuccess = false) {
+        const modal = document.getElementById("messageModal");
+        const content = modal.querySelector(".message-modal-content");
+        const heading = modal.querySelector("h3");
+        const messagePara = document.getElementById("modalMessage");
+        messagePara.innerText = msg;
+        if (isSuccess) {
+            content.classList.add("success");
+            heading.innerHTML = "✅ Success";
+            heading.style.color = "#10b981";
+        } else {
+            content.classList.remove("success");
+            heading.innerHTML = "⚠️ Error";
+            heading.style.color = "#ef4444";
+        }
+        modal.style.display = "flex";
+    }
+
+    function closeMessageModal() {
+        document.getElementById("messageModal").style.display = "none";
+    }
+
+   async function signupUser() {
+    const name = document.getElementById("signupName").value.trim();
+    const email = document.getElementById("signupEmail").value.trim();
+    const password = document.getElementById("signupPassword").value.trim();
+    const confirm = document.getElementById("confirmPassword").value.trim();
+
+    if (!name || !email || !password || !confirm) {
+        showMessage("All fields are required");
+        return;
+    }
+    if (password !== confirm) {
+        showMessage("Passwords do not match");
+        return;
+    }
+    if (password.length < 4) {
+        showMessage("Password must be at least 4 characters");
+        return;
+    }
+
+    const btn = document.getElementById("signupBtn");
+    btn.disabled = true;
+    btn.innerText = "Creating...";
+
+    const response = await fetch("signup.php", {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: `name=${encodeURIComponent(name)}&email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}&confirm_password=${encodeURIComponent(confirm)}`
+    });
+    const result = await response.text();
+    const trimmed = result.trim();
+
+    btn.disabled = false;
+    btn.innerText = "Sign Up";
+
+    if (trimmed === "success") {
+        showMessage("Account created successfully! Redirecting to login...", true);
+        setTimeout(() => window.location.href = "login.html", 1500);
+    } else if (trimmed === "empty") {
+        showMessage("All fields are required");
+    } else if (trimmed === "duplicate") {
+        showMessage("Email already registered. Please use another.");
+    } else if (trimmed === "mismatch") {
+        showMessage("Passwords do not match");
+    } else if (trimmed.startsWith("error:")) {
+        showMessage(trimmed.replace("error:", "").trim());
+    } else {
+        showMessage("Signup failed: " + trimmed);
+    }
+}
+</script>
+</body>
+</html>

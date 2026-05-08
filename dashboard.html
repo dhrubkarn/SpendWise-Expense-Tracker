@@ -1,0 +1,1016 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise – Smart Finance Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Charts -->
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        /* dashboard core styles */
+        .dashboard {
+            padding: 100px 60px;
+        }
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .card {
+            padding: 25px;
+            border-radius: 20px;
+            background: linear-gradient(135deg,#ecfeff,#fef3c7);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .card h3 {
+            color: #0f766e;
+            margin-bottom: 10px;
+        }
+        .card p {
+            font-size: 22px;
+            font-weight: bold;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+        .filter-buttons button {
+            padding: 8px 20px;
+            background: #e2e8f0;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .filter-buttons button.active {
+            background: #0f766e;
+            color: white;
+        }
+        .add-transaction-form {
+            background: white;
+            padding: 25px;
+            border-radius: 20px;
+            margin: 30px 0;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: flex-end;
+        }
+        .add-transaction-form select,
+        .add-transaction-form input {
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .add-transaction-form button {
+            background: #0f766e;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .transactions-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 30px 0 15px 0;
+        }
+        .transactions-header h3 {
+            margin: 0;
+        }
+        .entries-selector-top {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #f8fafc;
+            padding: 5px 15px;
+            border-radius: 40px;
+        }
+        .entries-selector-top select {
+            padding: 6px 12px;
+            border-radius: 30px;
+            border: 1px solid #cbd5e1;
+            background: white;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        table th, table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: center;
+        }
+        table th {
+            background: #f1f5f9;
+            font-weight: 600;
+        }
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 4px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .delete-btn:hover {
+            background: #dc2626;
+        }
+        .chart-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            margin-top: 30px;
+            justify-content: center;
+        }
+        .chart-card {
+            flex: 1;
+            min-width: 300px;
+            background: #ffffff;
+            padding: 15px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .pagination-container {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+            padding: 12px 0;
+            gap: 20px;
+        }
+        .pagination-buttons {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .pagination-buttons button {
+            background: #e2e8f0;
+            border: none;
+            padding: 6px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+        .pagination-buttons button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .pagination-buttons button:not(:disabled):hover {
+            background: #cbd5e1;
+        }
+        .page-info {
+            font-weight: 500;
+            background: #f1f5f9;
+            padding: 5px 12px;
+            border-radius: 30px;
+        }
+        .total-entries {
+            font-size: 0.85rem;
+            color: #334155;
+            background: #f8fafc;
+            padding: 4px 12px;
+            border-radius: 30px;
+        }
+        .summary-card {
+            background: white;
+            padding: 20px;
+            border-radius: 20px;
+            margin-top: 30px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid #0f766e;
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 24px;
+            width: 320px;
+            text-align: center;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.2);
+        }
+        .modal-content input {
+            width: 90%;
+            padding: 10px;
+            margin: 15px 0;
+            border: 1px solid #ccc;
+            border-radius: 40px;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        .modal-actions button {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+        }
+        .delete-confirm {
+            background: #ef4444;
+            color: white;
+        }
+        .export-btn {
+            padding: 8px 16px;
+            margin-left: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+        .export-btn.excel {
+            background: #10b981;
+            color: white;
+        }
+        .export-btn.pdf {
+            background: #ef4444;
+            color: white;
+        }
+        /* Toast Notification */
+        .toast-message {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: #ef4444;
+            color: white;
+            padding: 14px 22px;
+            border-radius: 12px;
+            font-size: 14px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @media (max-width: 768px) {
+            .dashboard { padding: 80px 20px; }
+            .dashboard-cards { grid-template-columns: 1fr; }
+            .transactions-header { flex-direction: column; align-items: stretch; gap: 10px; }
+            .entries-selector-top { align-self: flex-start; }
+            .pagination-container { justify-content: center; }
+        }
+    </style>
+</head>
+<body>
+
+<header class="navbar">
+    <div class="logo">SpendWise</div>
+    <nav></nav>
+</header>
+
+<section class="dashboard">
+    <h2>📊 Dashboard</h2>
+
+    <!-- Summary Cards (always show ALL-TIME values) -->
+    <div class="dashboard-cards">
+        <div class="card">
+            <h3>💰 Total Income</h3>
+            <p id="income">₹0</p>
+        </div>
+        <div class="card">
+            <h3>💸 Total Expense</h3>
+            <p id="expense">₹0</p>
+        </div>
+        <div class="card">
+            <h3>⚖️ Balance</h3>
+            <p id="balance">₹0</p>
+        </div>
+    </div>
+   <div id="limitBox" style="
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin:15px 0;
+    padding:12px 16px;
+    border-radius:10px;
+    background:#f3f4f6;
+">
+    <div>
+        <strong>Monthly Limit:</strong>
+        <span id="limitText">Loading...</span>
+    </div>
+
+    <button class="limit-btn" onclick="goToLimit()">
+        Set Limit
+    </button>
+</div>
+    <!-- Filter Buttons (affect only transaction table & charts) -->
+    <div class="filter-buttons">
+        <button data-filter="today">Today</button>
+        <button data-filter="week">This Week</button>
+        <button data-filter="month">This Month</button>
+        <button onclick="openDateRange()">Custom Range</button>
+        <button data-filter="all" class="active">All Time</button>
+    </div>
+
+    <!-- Date Range Box -->
+    <div id="dateRangeBox" style="display:none; margin:15px 0;">
+        <input type="date" id="startDate">
+        <input type="date" id="endDate">
+        <button onclick="applyCustomRange()">Apply</button>
+    </div>
+
+    <!-- Add Transaction Form -->
+    <div class="add-transaction-form">
+        <select id="transType">
+            <option value="income">Income</option>
+            <option value="expense">Expense</option>
+        </select>
+        <select id="transCategory"></select>
+        <input type="number" id="transAmount" placeholder="Amount (₹)" step="0.01" required>
+        <input type="text" id="transRemarks" placeholder="Remarks (optional)" maxlength="255">
+        <input type="date" id="transDate" required>
+        <button onclick="addTransaction()">➕ Add Transaction</button>
+    </div>
+
+    <!-- Transactions Section -->
+    <div class="transactions-header">
+        <h3>📋 Recent Transactions</h3>
+        <div class="entries-selector-top">
+            <span>Show</span>
+            <select id="rowsPerPageSelectTop">
+                <option value="5">5</option>
+                <option value="10" selected>10</option>
+            </select>
+            <span>entries</span>
+        </div>
+    </div>
+    <div style="display:flex; justify-content:flex-end; margin:15px 0;">
+        <button class="export-btn excel" onclick="exportData('excel')">📊 Export Excel</button>
+        <button class="export-btn pdf" onclick="exportData('pdf')">📄 Export PDF</button>
+    </div>
+    <div style="overflow-x: auto;">
+        <table>
+            <thead>
+                <tr><th>Type</th><th>Category</th><th>Amount</th><th>Date</th><th>Remarks</th><th>Action</th></tr>
+            </thead>
+            <tbody id="transactionTableBody">
+                <tr><td colspan="6">Loading transactions...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="paginationControls" class="pagination-container">
+        <div id="totalEntries" class="total-entries">Showing 0 to 0 of 0 entries</div>
+        <div class="pagination-buttons">
+            <button id="prevPageBtn" disabled>◀ Prev</button>
+            <span id="pageInfo" class="page-info">Page 1 of 1</span>
+            <button id="nextPageBtn" disabled>Next ▶</button>
+        </div>
+    </div>
+
+    <!-- Charts & Analytics (reflects current filter) -->
+    <h3>📈 Analytics (filtered view)</h3>
+    <div class="chart-container">
+        <div class="chart-card"><div id="expense_piechart_div"></div></div>
+        <div class="chart-card"><div id="income_piechart_div"></div></div>
+        <div class="chart-card"><div id="barchart_div"></div></div>
+    </div>
+    <div class="summary-card">
+        <h3>🧠 Smart Summary (filtered insights)</h3>
+        <p id="summaryText">Generating insights...</p>
+    </div>
+</section>
+
+<!-- Delete Modal -->
+<div id="deleteModal" class="modal">
+    <div class="modal-content">
+        <h3>⚠️ Confirm Deletion</h3>
+        <p>Enter your password to delete this transaction</p>
+        <input type="password" id="deletePassword" placeholder="Your password">
+        <div class="modal-actions">
+            <button onclick="closeModal()">Cancel</button>
+            <button class="delete-confirm" onclick="confirmDelete()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Toast Container -->
+<div id="toast" class="toast-message"></div>
+
+<script src="auth.js"></script>
+<script>
+    // ======================== CATEGORY DATA ========================
+    const incomeCategories = ['Salary', 'Freelance', 'Gift', 'Investment', 'Other Income'];
+    const expenseCategories = ['Food', 'Transport', 'Shopping', 'Bills', 'Entertainment', 'Healthcare', 'Other Expense'];
+
+    function updateCategoryOptions() {
+        const dateInput = document.getElementById('transDate');
+        const today = new Date().toISOString().split('T')[0];
+        dateInput.max = today;
+        if(!dateInput.value) dateInput.value = today;
+        
+        const type = document.getElementById('transType').value;
+        const categorySelect = document.getElementById('transCategory');
+        categorySelect.innerHTML = '';
+        const categories = (type === 'income') ? incomeCategories : expenseCategories;
+        categories.forEach(cat => {
+            const option = document.createElement('option');
+            option.value = cat;
+            option.textContent = cat;
+            categorySelect.appendChild(option);
+        });
+    }
+    document.getElementById('transType').addEventListener('change', updateCategoryOptions);
+    updateCategoryOptions();
+
+    // ======================== GLOBAL STATE ========================
+    let currentFilter = 'all';
+    let transactions = [];         // filtered transactions (for table & charts)
+    let googleChartsReady = false;
+    let userId = null;
+    let currentPage = 1;
+    let rowsPerPage = 10;
+    
+    // All-time totals (for export)
+    let allTimeIncome = 0;
+    let allTimeExpense = 0;
+    let allTimeBalance = 0;
+
+    google.charts.load('current', { packages: ['corechart'] });
+    google.charts.setOnLoadCallback(() => {
+    googleChartsReady = true;
+    if (userId) updateCharts();   // ✅ remove transactions.length
+});
+
+    // Auth guard
+    if (!isLoggedIn() || !getUserId()) {
+        alert('Please login to continue');
+        window.location.replace('login.html');
+    } else {
+        userId = getUserId();
+        loadAllTimeSummary();
+        loadTransactions();
+    }
+
+    // ======================== TOAST NOTIFICATION ========================
+    function showToast(message, type = 'error') {
+        const toast = document.getElementById('toast');
+        toast.textContent = message;
+        toast.style.backgroundColor = type === 'success' ? '#10b981' : '#ef4444';
+        toast.style.display = 'block';
+        setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3000);
+    }
+
+    // ======================== ALL-TIME SUMMARY (always shown on top cards) ========================
+    async function loadAllTimeSummary() {
+    if (!userId) return;
+
+    try {
+        const response = await fetch('get_transactions.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                user_id: userId,
+                filter: 'all',
+                deleted: 0   // ✅ ADD THIS LINE
+            })
+        });
+
+        const result = await response.json();
+
+        if (result.success && result.transactions) {
+            let totalIncome = 0, totalExpense = 0;
+
+            result.transactions.forEach(t => {
+                const amt = parseFloat(t.amount);
+                if (t.type === 'income') totalIncome += amt;
+                else totalExpense += amt;
+            });
+
+            allTimeIncome = totalIncome;
+            allTimeExpense = totalExpense;
+            allTimeBalance = totalIncome - totalExpense;
+
+            document.getElementById('income').innerText = '₹' + totalIncome.toFixed(2);
+            document.getElementById('expense').innerText = '₹' + totalExpense.toFixed(2);
+            document.getElementById('balance').innerText = '₹' + (totalIncome - totalExpense).toFixed(2);
+        }
+    } catch (err) {
+        console.error('Error loading all-time summary:', err);
+    }
+}
+
+    // ======================== FILTERED TRANSACTIONS (table & charts) ========================
+    async function loadTransactions() {
+        if (!userId) return;
+        try {
+            const response = await fetch('get_transactions.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, filter: currentFilter,deleted: 0 })
+            });
+            const result = await response.json();
+            if (result.success) {
+                transactions = result.transactions || [];
+                renderTransactionTable();
+                updateFilteredAnalytics();
+            } else {
+                showToast('Failed to load transactions: ' + (result.message || 'Unknown error'), 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Network error while loading transactions', 'error');
+        }
+    }
+
+    async function loadTransactionsWithRange(start, end) {
+        try {
+            const response = await fetch('get_transactions.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    user_id: userId,
+                    filter: "custom",
+                    deleted: 0,
+                    start_date: start,
+                    end_date: end
+                })
+            });
+            const result = await response.json();
+            if (result.success) {
+                transactions = result.transactions || [];
+                renderTransactionTable();
+                updateFilteredAnalytics();
+            } else {
+                showToast(result.message || "Error loading data", 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast("Network error", 'error');
+        }
+    }
+  function goToLimit() {
+    window.location.href = "profile.html?openLimit=true";
+}
+
+    // Updates charts and smart summary based on current 'transactions' (filtered)
+    function updateFilteredAnalytics() {
+        let totalIncomeFiltered = 0, totalExpenseFiltered = 0;
+        const expenseByCategory = {};
+        const incomeByCategory = {};
+        
+        transactions.forEach(t => {
+            const amt = parseFloat(t.amount);
+            if (t.type === 'income') {
+                totalIncomeFiltered += amt;
+                incomeByCategory[t.category] = (incomeByCategory[t.category] || 0) + amt;
+            } else {
+                totalExpenseFiltered += amt;
+                expenseByCategory[t.category] = (expenseByCategory[t.category] || 0) + amt;
+            }
+        });
+        
+        window.expenseByCategory = expenseByCategory;
+        window.incomeByCategory = incomeByCategory;
+        window.totalIncomeFiltered = totalIncomeFiltered;
+        window.totalExpenseFiltered = totalExpenseFiltered;
+        
+        generateFilteredSmartSummary(totalIncomeFiltered, totalExpenseFiltered, expenseByCategory);
+        if (googleChartsReady) updateCharts();
+    }
+    
+    function generateFilteredSmartSummary(income, expense, expenseMap) {
+        const name = getUserName() || 'User';
+        const balance = income - expense;
+        const sorted = Object.entries(expenseMap).sort((a,b) => b[1] - a[1]).slice(0,3);
+        let topExpensesText = sorted.length ? sorted.map(e => `${e[0]} ₹${e[1].toFixed(2)}`).join(", ") : "No expenses in this period";
+        
+        let message = `Dear ${name}, based on current filter: top expenses: ${topExpensesText}. `;
+        if (balance > 0) message += `Surplus of ₹${balance.toFixed(2)}. Great job! 🎉`;
+        else if (balance === 0) message += `Break-even period. Try to save more. ⚖️`;
+        else message += `Overspending by ₹${Math.abs(balance).toFixed(2)}. Consider reducing expenses. ⚠️`;
+        
+        document.getElementById('summaryText').innerText = message;
+    }
+    
+    function updateCharts() {
+        if (!googleChartsReady) return;
+        // Expense pie
+        let expenseData = [['Category', 'Amount']];
+        const expMap = window.expenseByCategory || {};
+        if (Object.keys(expMap).length === 0) expenseData.push(['No expenses', 1]);
+        else for (let cat in expMap) expenseData.push([cat, expMap[cat]]);
+        const expenseTable = google.visualization.arrayToDataTable(expenseData);
+        const expensePie = new google.visualization.PieChart(document.getElementById('expense_piechart_div'));
+        expensePie.draw(expenseTable, { title: 'Expenses by Category (Filtered)', backgroundColor: 'transparent', legend: { position: 'right' } });
+        
+        // Income pie
+        let incomeData = [['Category', 'Amount']];
+        const incMap = window.incomeByCategory || {};
+        if (Object.keys(incMap).length === 0) incomeData.push(['No income', 1]);
+        else for (let cat in incMap) incomeData.push([cat, incMap[cat]]);
+        const incomeTable = google.visualization.arrayToDataTable(incomeData);
+        const incomePie = new google.visualization.PieChart(document.getElementById('income_piechart_div'));
+        incomePie.draw(incomeTable, { title: 'Income by Category (Filtered)', backgroundColor: 'transparent', legend: { position: 'right' } });
+        
+        // Bar chart: filtered Income vs Expense
+       // Bar chart: optimized (clean + readable)
+
+const income = window.totalIncomeFiltered || 0;
+const expense = window.totalExpenseFiltered || 0;
+
+const data = new google.visualization.DataTable();
+data.addColumn('string', 'Category');
+data.addColumn('number', 'Amount');
+data.addColumn({ type: 'string', role: 'annotation' });
+
+data.addRows([
+    ['Income', income, '₹' + income],
+    ['Expense', expense, '₹' + expense]
+]);
+
+const chart = new google.visualization.BarChart(
+    document.getElementById('barchart_div')
+);
+
+chart.draw(data, {
+    title: 'Income vs Expense (Filtered)',
+    backgroundColor: 'transparent',
+    legend: { position: 'none' },
+
+    bars: 'horizontal',
+
+    hAxis: {
+        title: 'Amount (₹)',
+        viewWindow: {
+            max: Math.max(income, expense) * 1.2
+        }
+    },
+
+    annotations: { alwaysOutside: true },
+    chartArea: { left: 80, width: '70%' },
+
+    colors: ['#10b981', '#ef4444']
+});
+    }
+
+    // ======================== ADD TRANSACTION ========================
+    async function addTransaction() {
+        const type = document.getElementById('transType').value;
+        const category = document.getElementById('transCategory').value;
+        const amountRaw = document.getElementById('transAmount').value;
+        const remarks = document.getElementById('transRemarks').value.trim();
+        const date = document.getElementById('transDate').value;
+
+        if (!date) { showToast('Please select a date', 'error'); return; }
+        if (!amountRaw || amountRaw <= 0) { showToast('Please enter a valid positive amount', 'error'); return; }
+        
+        const amount = parseFloat(amountRaw);
+        
+        try {
+            const response = await fetch('add_transaction.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ user_id: userId, type, amount, category, remarks: remarks || null, date })
+            });
+            const result = await response.json();
+            if (result.success) {
+                document.getElementById('transAmount').value = '';
+                document.getElementById('transRemarks').value = '';
+                currentPage = 1;
+                await loadAllTimeSummary();
+                await loadTransactions();
+                showToast('Transaction added successfully!', 'success');
+            } else {
+                showToast('Error: ' + result.message, 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Network error while adding transaction', 'error');
+        }
+    }
+
+    // ======================== DELETE TRANSACTION ========================
+    let deleteId = null;
+    function deleteTransaction(id) {
+        deleteId = id;
+        document.getElementById('deletePassword').value = '';
+        document.getElementById('deleteModal').style.display = 'flex';
+    }
+    function closeModal() { 
+        document.getElementById('deleteModal').style.display = 'none'; 
+        deleteId = null;
+    }
+
+    async function confirmDelete() {
+        const password = document.getElementById('deletePassword').value;
+        if (!password) { showToast('Please enter your password', 'error'); return; }
+        try {
+            const response = await fetch('delete_transaction.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: deleteId, user_id: userId, password })
+            });
+            const result = await response.json();
+            if (result.success) {
+                closeModal();
+                await loadAllTimeSummary();
+                await loadTransactions();
+                showToast('Transaction deleted successfully', 'success');
+            } else {
+                showToast('Delete failed: ' + result.message, 'error');
+            }
+        } catch (err) {
+            console.error(err);
+            showToast('Network error while deleting transaction', 'error');
+        }
+    }
+
+    // ======================== EXPORT FUNCTION (Excel/PDF) ========================
+    async function exportData(type) {
+        if (!userId) {
+            showToast('User not logged in', 'error');
+            return;
+        }
+
+        let filter = currentFilter;
+        let startDate = document.getElementById('startDate').value;
+        let endDate = document.getElementById('endDate').value;
+        
+        if (filter === 'custom' && (!startDate || !endDate)) {
+            showToast('Please select a date range first', 'error');
+            return;
+        }
+
+        if (filter !== 'custom') {
+            startDate = '';
+            endDate = '';
+        }
+
+        const payload = {
+            user_id: userId,
+            filter: filter,
+            start_date: startDate,
+            end_date: endDate,
+            type: type,
+            all_time_income: allTimeIncome,
+            all_time_expense: allTimeExpense,
+            all_time_balance: allTimeBalance,
+            filtered_income: window.totalIncomeFiltered || 0,
+            filtered_expense: window.totalExpenseFiltered || 0
+        };
+
+        try {
+            const response = await fetch('export.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('Export failed');
+
+            const blob = await response.blob();
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            const today = new Date().toISOString().split('T')[0];
+            const name = localStorage.getItem('userName') || 'user';
+            const extension = type === 'excel' ? 'xlsx' : 'pdf';
+            a.download = `SpendWise_${name}_${today}.${extension}`;
+            a.href = url;
+            a.click();
+            window.URL.revokeObjectURL(url);
+            showToast(`Export as ${type.toUpperCase()} completed`, 'success');
+        } catch (err) {
+            console.error(err);
+            showToast('Export failed: ' + err.message, 'error');
+        }
+    }
+
+    // ======================== TABLE RENDERING & PAGINATION ========================
+    function renderTransactionTable() {
+        const tbody = document.getElementById('transactionTableBody');
+        const totalTransactions = transactions.length;
+        const totalPages = Math.ceil(totalTransactions / rowsPerPage);
+        const paginationDiv = document.getElementById('paginationControls');
+        
+        if (totalTransactions === 0) {
+            tbody.innerHTML = '<tr><td colspan="6">✨ No transactions found for selected filter. Add your first expense or income!</td></tr>';
+            paginationDiv.style.display = 'none';
+            return;
+        }
+        paginationDiv.style.display = 'flex';
+        
+        if (currentPage > totalPages) currentPage = totalPages;
+        if (currentPage < 1) currentPage = 1;
+        
+        const startIdx = (currentPage - 1) * rowsPerPage;
+        const endIdx = Math.min(startIdx + rowsPerPage, totalTransactions);
+        const pageTransactions = transactions.slice(startIdx, endIdx);
+        
+        tbody.innerHTML = pageTransactions.map(t => `
+            <tr>
+                <td>${t.type === 'income' ? '💰 Income' : '💸 Expense'}</td>
+                <td>${escapeHtml(t.category)}</td>
+                <td style="font-weight:500; ${t.type === 'income' ? 'color:#10b981' : 'color:#ef4444'}">₹${parseFloat(t.amount).toFixed(2)}</td>
+                <td>${t.date}</td>
+                <td>${t.remarks ? escapeHtml(t.remarks) : '-'}</td>
+                <td><button class="delete-btn" onclick="deleteTransaction(${t.id})">🗑 Delete</button></td>
+            </tr>
+        `).join('');
+        
+        document.getElementById('pageInfo').innerText = `Page ${currentPage} of ${totalPages}`;
+        document.getElementById('totalEntries').innerHTML = `📄 Showing ${startIdx+1} to ${endIdx} of ${totalTransactions} entries`;
+        const prevBtn = document.getElementById('prevPageBtn');
+        const nextBtn = document.getElementById('nextPageBtn');
+        prevBtn.disabled = (currentPage === 1);
+        nextBtn.disabled = (currentPage === totalPages);
+    }
+    
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // ======================== FILTER & PAGE CONTROLS ========================
+    function setFilter(filter) {
+        currentFilter = filter;
+        currentPage = 1;
+        document.getElementById("dateRangeBox").style.display = "none";
+        document.querySelectorAll('.filter-buttons button').forEach(btn => {
+            if (btn.dataset.filter === filter) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+        loadTransactions();
+    }
+    async function loadLimitStatus() {
+    const res = await fetch('get_limit.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId })
+    });
+
+    const data = await res.json();
+
+    if (!data.success) return;
+
+    const limit = parseFloat(data.limit || 0);
+
+    // get current month expenses
+    const response = await fetch('get_transactions.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            user_id: userId,
+            filter: 'month',
+            deleted: 0
+        })
+    });
+
+    const result = await response.json();
+
+    let expense = 0;
+    result.transactions.forEach(t => {
+        if (t.type === 'expense') expense += parseFloat(t.amount);
+    });
+
+    const el = document.getElementById('limitText');
+
+    if (limit === 0) {
+        el.innerText = "No limit set";
+        return;
+    }
+
+    if (expense >= limit) {
+        el.innerText = `❌ ₹${expense} / ₹${limit} (Exceeded)`;
+        el.style.color = 'red';
+    } else if (expense >= 0.8 * limit) {
+        el.innerText = `⚠️ ₹${expense} / ₹${limit} (Near limit)`;
+        el.style.color = 'orange';
+    } else {
+        el.innerText = `✅ ₹${expense} / ₹${limit}`;
+        el.style.color = 'green';
+    }
+}
+window.onload = function () {
+    loadTransactions();
+    loadAllTimeSummary();
+    loadLimitStatus();   // 🔥 ADD THIS
+};
+    
+    function initPaginationControls() {
+        const rowsSelectTop = document.getElementById('rowsPerPageSelectTop');
+        const prevBtn = document.getElementById('prevPageBtn');
+        const nextBtn = document.getElementById('nextPageBtn');
+        
+        rowsSelectTop.value = rowsPerPage;
+        rowsSelectTop.addEventListener('change', (e) => {
+            rowsPerPage = parseInt(e.target.value);
+            currentPage = 1;
+            renderTransactionTable();
+        });
+        
+        prevBtn.addEventListener('click', () => {
+            if (currentPage > 1) {
+                currentPage--;
+                renderTransactionTable();
+            }
+        });
+        
+        nextBtn.addEventListener('click', () => {
+            const totalPages = Math.ceil(transactions.length / rowsPerPage);
+            if (currentPage < totalPages) {
+                currentPage++;
+                renderTransactionTable();
+            }
+        });
+    }
+    
+    document.querySelectorAll('.filter-buttons button').forEach(btn => {
+        if (btn.dataset.filter) {
+            btn.addEventListener('click', () => setFilter(btn.dataset.filter));
+        }
+    });
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        initPaginationControls();
+        if (transactions.length > 0) renderTransactionTable();
+    });
+    
+    window.addEventListener('load', () => {
+        const selectEl = document.getElementById('rowsPerPageSelectTop');
+        if (selectEl) selectEl.value = rowsPerPage;
+        if (transactions.length) renderTransactionTable();
+    });
+    
+    window.addTransaction = addTransaction;
+    window.deleteTransaction = deleteTransaction;
+    window.closeModal = closeModal;
+    window.confirmDelete = confirmDelete;
+    window.setFilter = setFilter;
+    window.exportData = exportData;
+    
+    function openDateRange() {
+        document.getElementById("dateRangeBox").style.display = "block";
+    }
+    
+    async function applyCustomRange() {
+        const start = document.getElementById("startDate").value;
+        const end = document.getElementById("endDate").value;
+        if (!start || !end) {
+            showToast("Please select both start and end date", 'error');
+            return;
+        }
+        currentFilter = "custom";
+        currentPage = 1;
+        document.querySelectorAll('.filter-buttons button').forEach(btn => btn.classList.remove('active'));
+        await loadTransactionsWithRange(start, end);
+    }
+    
+    function getUserName() {
+        return localStorage.getItem('userName') || 'User';
+    }
+</script>
+</body>
+</html>

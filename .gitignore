@@ -1,0 +1,38 @@
+# Node modules
+node_modules/
+
+# Vendor folder
+vendor/
+
+# Environment files
+.env
+
+# XAMPP / local server files
+xampp/
+tmp/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# VS Code settings
+.vscode/
+
+# Cache files
+.cache/
+
+# Database dumps
+*.sql
+
+# Composer files (optional)
+composer.lock
+
+# Temporary uploads
+uploads/temp/
+
+# Build files
+dist/
+build/
